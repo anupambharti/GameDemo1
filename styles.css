@@ -185,7 +185,7 @@ a svg {
   color: var(--muted);
 }
 .hero h1 {
-  font-size: clamp(62px, 6.8vw, 91px);
+  font-size: clamp(56px, 5.5vw, 76px);
   line-height: 1.025;
   letter-spacing: -0.065em;
   font-weight: 550;
@@ -197,6 +197,36 @@ a svg {
   color: var(--orange);
   letter-spacing: -0.065em;
   white-space: nowrap;
+}
+.hero-title-line {
+  display: block;
+}
+.hero-destination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+  font-size: clamp(16px, 1.65vw, 21px);
+  font-weight: 450;
+  letter-spacing: -0.035em;
+  line-height: 1.4;
+}
+.hero-store {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  color: #a8412b;
+  background: #f9e4d8;
+  border: 1px solid #ed604024;
+  border-radius: 12px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.hero-store svg {
+  width: 19px;
+  height: 19px;
 }
 .hero-description {
   max-width: 405px;
@@ -804,7 +834,7 @@ a svg {
     min-height: 670px;
   }
   .hero h1 {
-    font-size: 6.7vw;
+    font-size: 5.7vw;
   }
   .hero-description {
     font-size: 14px;
@@ -917,10 +947,19 @@ a svg {
     margin-bottom: 24px;
   }
   .hero h1 {
-    font-size: 12.4vw;
+    font-size: clamp(42px, 12.5vw, 74px);
     line-height: 1.025;
     margin-bottom: 22px;
     letter-spacing: -0.065em;
+  }
+  .hero-destination {
+    margin-top: 17px;
+    gap: 8px;
+    font-size: 16px;
+  }
+  .hero-store {
+    padding: 6px 10px;
+    border-radius: 10px;
   }
   .hero-description {
     font-size: 14px;
@@ -1228,7 +1267,7 @@ a svg {
     width: calc(100% - 32px);
   }
   .hero h1 {
-    font-size: 12.25vw;
+    font-size: 13vw;
   }
   .hero-actions {
     gap: 12px;
