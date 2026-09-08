@@ -211,10 +211,19 @@
               >Take it for a scroll
               <svg aria-hidden="true"><use href="#i-down" /></svg
             ></a>
-            <a class="quiet-link" href="#experience"
+            <a class="quiet-link" href="#experience" data-hero-fallback-link
               >Meet the developer
               <svg aria-hidden="true"><use href="#i-arrow" /></svg
             ></a>
+            <button
+              class="quiet-link hero-try-link"
+              type="button"
+              data-hero-launch
+              hidden
+            >
+              <svg aria-hidden="true"><use href="#i-tap" /></svg>
+              Try this iPhone
+            </button>
           </div>
           <p class="hero-signature">
             <span aria-hidden="true"></span> Building for iOS since 2020. Still
@@ -230,6 +239,7 @@
             class="hero-device"
             data-simulator
             data-scene="home"
+            id="hero-phone"
             aria-label="Interactive portfolio phone"
           >
             <img
@@ -240,13 +250,30 @@
               fetchpriority="high"
             />
           </div>
-          <div class="float-card card-shipped">
+          <div class="float-card card-shipped" data-hero-fallback-card>
             <span class="float-icon" aria-hidden="true">✓</span
             ><span
               ><strong>Built to ship.</strong
               ><small>From the first idea to the App Store.</small></span
             >
           </div>
+          <button
+            class="float-card card-shipped hero-play-button"
+            type="button"
+            data-hero-launch
+            hidden
+          >
+            <span class="float-icon" aria-hidden="true"
+              ><svg><use href="#i-tap" /></svg
+            ></span>
+            <span
+              ><strong>Tap me. I’m interactive.</strong
+              ><small>Open an app &amp; have a look around.</small></span
+            >
+            <svg class="hero-play-arrow" aria-hidden="true">
+              <use href="#i-arrow" />
+            </svg>
+          </button>
           <div class="float-card card-native">
             <span class="float-icon" aria-hidden="true">✦</span
             ><span
@@ -256,8 +283,8 @@
           </div>
           <span class="tiny-orbit-dot" aria-hidden="true"></span>
           <p class="playground-caption">
-            <svg aria-hidden="true"><use href="#i-tap" /></svg> Tap an app. Make
-            yourself at home.
+            <svg aria-hidden="true"><use href="#i-tap" /></svg>
+            <span data-hero-caption>CloudNav · An indie app by Anupam.</span>
           </p>
         </div>
       </section>

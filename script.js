@@ -189,6 +189,124 @@
 
   const playground = document.querySelector("[data-hero-playground]");
   const heroDevice = playground?.querySelector("[data-simulator]");
+  if (simulator && heroDevice?.classList.contains("sim-host")) {
+    const launchButtons = [...document.querySelectorAll("[data-hero-launch]")];
+    const floatingLaunch = playground.querySelector(".hero-play-button");
+    const caption = playground.querySelector("[data-hero-caption]");
+    const firstApp = heroDevice.querySelector('[data-sim-open="cloudnav"]');
+    let cueStarted = false;
+    let hasInteracted = false;
+    let cueTimer;
+    let cueObserver;
+
+    playground.classList.add("is-interactive");
+    document.querySelector("[data-hero-fallback-link]").hidden = true;
+    playground.querySelector("[data-hero-fallback-card]").hidden = true;
+    launchButtons.forEach((button) => {
+      button.hidden = false;
+      button.setAttribute("aria-controls", "hero-phone");
+    });
+    caption.textContent = "Tap any app icon to explore.";
+    heroDevice.querySelector(".sim-home-hint p").textContent =
+      "These icons work. Tap one!";
+
+    const cursor = document.createElement("span");
+    cursor.className = "hero-tap-cursor";
+    cursor.setAttribute("aria-hidden", "true");
+    cursor.innerHTML = '<svg aria-hidden="true"><use href="#i-tap" /></svg>';
+    firstApp.insertBefore(cursor, firstApp.lastElementChild);
+
+    function stopCue() {
+      clearTimeout(cueTimer);
+      heroDevice.classList.remove("is-inviting");
+    }
+    function takeControl() {
+      hasInteracted = true;
+      cueObserver?.disconnect();
+      stopCue();
+    }
+    function startCue() {
+      if (
+        cueStarted ||
+        hasInteracted ||
+        motion.matches ||
+        heroDevice.dataset.activeScene !== "home"
+      )
+        return;
+      cueStarted = true;
+      heroDevice.classList.add("is-inviting");
+      cueTimer = setTimeout(stopCue, 4300);
+    }
+    if ("IntersectionObserver" in window) {
+      cueObserver = new IntersectionObserver(
+        (entries) => {
+          if (
+            entries.some(
+              (entry) => entry.isIntersecting && entry.intersectionRatio >= 0.8,
+            )
+          )
+            startCue();
+          else stopCue();
+        },
+        { threshold: 0.8, rootMargin: "0px 0px -90px 0px" },
+      );
+      cueObserver.observe(firstApp);
+    }
+    heroDevice.addEventListener("pointerdown", takeControl, { passive: true });
+    heroDevice.addEventListener("focusin", takeControl);
+    heroDevice.addEventListener("keydown", takeControl);
+    motion.addEventListener("change", () => {
+      if (motion.matches) stopCue();
+    });
+    heroDevice.addEventListener("simulatorchange", (event) => {
+      takeControl();
+      const home = event.detail.scene === "home";
+      floatingLaunch.hidden = !home;
+      caption.textContent = home
+        ? "Tap any app icon to explore."
+        : "Use the home bar to try another app.";
+    });
+    launchButtons.forEach((button) => {
+      button.addEventListener("focus", takeControl);
+      button.addEventListener("click", (event) => {
+        takeControl();
+        const moveFocus =
+          event.detail === 0 || document.activeElement === floatingLaunch;
+        simulator.setScene(heroDevice, "cloudnav");
+        const focusTarget = heroDevice.querySelector(
+          '[data-sim-action="save"]',
+        );
+        const bounds = heroDevice.getBoundingClientRect();
+        const bottomClearance = matchMedia("(max-width: 760px)").matches
+          ? 90
+          : 20;
+        let destination = scrollY;
+        if (bounds.top < 20 || bounds.bottom > innerHeight - bottomClearance) {
+          const availableHeight = innerHeight - bottomClearance - 20;
+          destination =
+            scrollY +
+            bounds.top -
+            20 -
+            Math.max(0, (availableHeight - bounds.height) / 2);
+        }
+        if (moveFocus) {
+          const targetBounds = focusTarget.getBoundingClientRect();
+          destination = Math.max(
+            destination,
+            scrollY + targetBounds.bottom - (innerHeight - bottomClearance),
+          );
+          destination = Math.min(destination, scrollY + targetBounds.top - 20);
+          focusTarget.focus({ preventScroll: true });
+        }
+        if (Math.abs(destination - scrollY) > 1) {
+          window.scrollTo({
+            top: destination,
+            behavior: motion.matches ? "instant" : "smooth",
+          });
+        }
+      });
+    });
+  }
   if (playground && matchMedia("(pointer: fine)").matches) {
     playground.addEventListener("pointermove", (event) => {
       if (motion.matches) return;

@@ -283,6 +283,16 @@ a svg {
   width: 15px;
   height: 15px;
 }
+.hero-try-link {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-color: #21231f66;
+}
 .hero-signature {
   display: flex;
   align-items: center;
@@ -433,6 +443,124 @@ a svg {
   height: 16px;
   background: var(--orange);
   border-radius: 50%;
+}
+.hero-play-button {
+  pointer-events: auto;
+  cursor: pointer;
+  min-height: 66px;
+  background: var(--lime);
+  border: 1px solid #8daa5140;
+  text-align: left;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+.hero-play-button .float-icon {
+  background: var(--ink);
+  color: #fff;
+}
+.hero-play-button .float-icon svg {
+  width: 21px;
+  height: 21px;
+}
+.hero-play-button small {
+  color: #475530;
+}
+.hero-play-button .hero-play-arrow {
+  width: 17px;
+  height: 17px;
+  margin-left: 4px;
+}
+.hero-play-button:hover {
+  transform: rotate(3deg) translateY(-3px);
+  box-shadow: 0 15px 30px -13px #33352455;
+}
+.hero-play-button:active {
+  transform: rotate(3deg) scale(0.97);
+}
+.hero-playground.is-interactive .playground-caption {
+  color: var(--ink);
+  font-weight: 550;
+}
+.hero-device [data-sim-open="cloudnav"] {
+  position: relative;
+}
+.hero-device [data-sim-open="cloudnav"]::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: calc(50% - 31.5px);
+  width: 63px;
+  height: 63px;
+  border: 2px solid #b64d31;
+  border-radius: 20px;
+  pointer-events: none;
+  opacity: 0;
+}
+.hero-device .hero-tap-cursor {
+  position: absolute;
+  z-index: 2;
+  top: 32px;
+  left: 32px;
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  border: 1px solid #21231f26;
+  border-radius: 50%;
+  background: #fffdf7;
+  color: var(--ink);
+  box-shadow: 0 4px 12px #21231f30;
+  pointer-events: none;
+  opacity: 0;
+}
+.hero-device .hero-tap-cursor svg {
+  width: 22px;
+  height: 22px;
+}
+.hero-device.is-inviting [data-sim-open="cloudnav"]::before {
+  animation: hero-icon-ring 2.1s ease-in-out 2;
+}
+.hero-device.is-inviting .hero-tap-cursor {
+  animation: hero-tap-nudge 2.1s ease-in-out 2;
+}
+@keyframes hero-icon-ring {
+  0%,
+  22%,
+  100% {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  40%,
+  65% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  82% {
+    opacity: 0;
+    transform: scale(1.14);
+  }
+}
+@keyframes hero-tap-nudge {
+  0%,
+  18%,
+  100% {
+    opacity: 0;
+    transform: translate(10px, 13px) rotate(-14deg);
+  }
+  38%,
+  65% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(-14deg);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-2px, -3px) rotate(-14deg) scale(0.9);
+  }
+  85% {
+    opacity: 0;
+    transform: translate(5px, 9px) rotate(-14deg);
+  }
 }
 .craft-strip {
   display: flex;
@@ -1006,6 +1134,10 @@ a svg {
     top: 115px;
     right: -1px;
     padding: 10px 12px;
+  }
+  .hero-play-button.card-shipped {
+    top: 75px;
+    min-height: 64px;
   }
   .card-native {
     bottom: 81px;
