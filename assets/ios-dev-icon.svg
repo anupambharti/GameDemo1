@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <title>Anupam Bharti — iOS Developer</title>
+  <desc>A coral app icon with code brackets and an iPhone forming the slash.</desc>
+  <rect id="icon-tile" width="64" height="64" rx="16" fill="#ED6040"/>
+  <path d="m21 20-11 12 11 12m22-24 11 12-11 12" stroke="#FFFAF2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="rotate(14 32 32)">
+    <rect x="26" y="13" width="12" height="38" rx="3.5" fill="#21231F"/>
+    <path d="M30 17h4" stroke="#FFFAF2" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M30 47h4" stroke="#FFFAF2" stroke-width="1.3" stroke-linecap="round"/>
+  </g>
+</svg>
