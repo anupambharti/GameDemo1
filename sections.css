@@ -132,7 +132,8 @@
   font-weight: 650;
   text-transform: uppercase;
 }
-.library-card h3 {
+.library-card h3,
+.library-card h4 {
   margin: 0 0 12px;
   font-size: clamp(28px, 3.4vw, 40px);
   line-height: 1.08;
@@ -200,7 +201,7 @@
 }
 .library-footnotes ul {
   display: grid;
-  grid-template-columns: 1.3fr 1fr 1fr;
+  grid-template-columns: 1.3fr 1fr;
   gap: 20px;
   list-style: none;
   padding: 0;
@@ -607,7 +608,8 @@
   .library-card .library-role {
     font-size: 9px;
   }
-  .library-card h3 {
+  .library-card h3,
+  .library-card h4 {
     font-size: 32px;
     margin-bottom: 10px;
   }
@@ -780,6 +782,53 @@
   .contact-signoff > span:last-child {
     text-align: right;
   }
+}
+.indie-lavender { background: #e1d8f6; }
+.indie-peach { background: #f7d9ca; }
+.indie-sage { background: #e0ecdb; }
+.indie-sand { background: #f0e8cf; }
+.indie-blue { background: #dceaf5; }
+.indie-card {
+  min-height: 0;
+  scroll-margin-bottom: 96px;
+}
+.indie-card .library-card-body > p:last-child {
+  max-width: 44ch;
+}
+.indie-card .library-card-bottom {
+  font-size: 12px;
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+.indie-card .library-card-bottom > span:last-child {
+  font-weight: 700;
+}
+.app-library .library-all {
+  display: inline-flex;
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 24px;
+  padding-block: 12px;
+  gap: 8px;
+  scroll-margin-bottom: 96px;
+}
+.library-all:focus-visible {
+  outline: 3px solid #3c4be8;
+  outline-offset: 6px;
+}
+.team-heading {
+  margin-top: clamp(56px, 8vw, 100px);
+}
+.team-heading h3 {
+  margin: 0;
+  font-size: clamp(32px, 4vw, 48px);
+  letter-spacing: -0.055em;
+  line-height: 1.08;
+  font-weight: 550;
+}
+.team-heading em {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
 }
 @media (prefers-reduced-motion: reduce) {
   .library-card,

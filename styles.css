@@ -1049,8 +1049,9 @@ a svg {
     display: none;
   }
   .header-cta {
-    padding: 10px 12px;
-    font-size: 10px;
+    padding: 12px;
+    font-size: 12px;
+    background: var(--lime);
     gap: 8px;
   }
   .header-cta svg {
@@ -1362,7 +1363,7 @@ a svg {
     left: 50%;
     bottom: max(14px, env(safe-area-inset-bottom));
     transform: translateX(-50%);
-    width: min(calc(100% - 44px), 370px);
+    width: min(calc(100% - 24px), 410px);
     height: 65px;
     border-radius: 24px;
     padding: 7px;
@@ -1378,10 +1379,10 @@ a svg {
     align-items: center;
     justify-content: center;
     gap: 3px;
-    width: 25%;
+    width: 20%;
     min-height: 50px;
     border-radius: 17px;
-    font-size: 8px;
+    font-size: clamp(8px, 2.5vw, 10px);
     letter-spacing: 0.02em;
     color: #505348;
   }
