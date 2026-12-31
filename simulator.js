@@ -2,7 +2,40 @@
   "use strict";
 
   const devices = new WeakMap();
-  const scenes = new Set(["home", "cloudnav", "patna", "kibo", "notes"]);
+  const apps = [...document.querySelectorAll("[data-scene-panel]")].map((panel) => ({
+    id: panel.dataset.scenePanel,
+    name: document.querySelector(`[aria-controls="${panel.id}"]`).lastChild.textContent.trim(),
+    icon: panel.querySelector("img").src,
+  }));
+  const scenes = new Set(["home", ...apps.map((app) => app.id), "kibo", "notes"]);
+  const demos = {
+    "map-my-room": {
+      images: ["map-my-room", "doll"],
+      descriptions: ["Measured floor plan", "3D dollhouse view"],
+      actions: ["View in 3D", "View floor plan"],
+    },
+    tonecabin: {
+      images: ["desk", "focus"],
+      descriptions: ["Office Desk soundscape", "Focus timer"],
+      actions: ["Show focus timer", "Show soundscape"],
+    },
+    quickmock: {
+      images: ["frame", "privacy"],
+      descriptions: ["Screenshot framing", "Privacy and redaction tools"],
+      actions: ["Show privacy tools", "Show frame"],
+    },
+    "pdf-speak": {
+      images: ["read", "player"],
+      descriptions: ["PDF reader", "Text-to-speech player"],
+      actions: ["Show player", "Show reader"],
+    },
+    vidgets: { actions: ["Complete a task", "Reset checklist"] },
+    "my-bodh-gaya": {
+      images: ["explore", "timer"],
+      descriptions: ["Explore Bodh Gaya", "Meditation timer"],
+      actions: ["Show timer", "Explore places"],
+    },
+  };
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   const glyph = (name) => {
@@ -52,6 +85,27 @@
     <path d="m54 49 5-2 5 2m26-20 5-2 5 2" stroke="#A48D93" stroke-width="1.5" stroke-linecap="round"/>
   </svg>`;
 
+  function demoMarkup({ id, name }) {
+    const demo = demos[id];
+    if (!demo) return "";
+    const views = demo.images
+      ? demo.images.map((image, index) =>
+          `<img class="sim-example" src="assets/apps/${image}.jpg" alt="${demo.descriptions[index]}" ${index ? "hidden" : ""}>`
+        ).join("")
+      : `<header class="sim-app-header">Vidgets</header>
+        <div class="sim-board">
+          <span class="sim-micro-label">TODAY · HOME BOARD</span>
+          <h3>My checklist</h3>
+          <p><span class="sim-task">${glyph("check")}</span> Plan the day</p>
+          <p><span class="sim-task">${glyph("check")}</span> Review the design</p>
+          <p><span class="sim-task">${glyph("check")}</span> Take a break</p>
+        </div>`;
+    return `<section class="sim-scene sim-example-scene" data-sim-scene="${id}" aria-label="${name} interaction concept" hidden>
+      ${views}
+      <button type="button" class="sim-action" data-sim-action="toggle">${demo.actions[0]}</button>
+    </section>`;
+  }
+
   function markup(host) {
     // Keep gradient identifiers unique when the hero and scroll story share a page.
     const uniqueLandmark = landmark.replaceAll(
@@ -74,8 +128,13 @@
           <div class="sim-home-date">${today}</div><div class="sim-home-clock" aria-hidden="true">9:41</div>
           <div class="sim-widget"><div class="sim-widget-top"><span>A LITTLE BIT OF ANUPAM</span>${glyph("sun")}</div><p>Made for<br><em>real life.</em></p><div class="sim-widget-bottom"><span class="sim-small-dot"></span> Ideas → apps → everyday</div></div>
           <div class="sim-app-grid">
-            <button type="button" class="sim-app" data-sim-open="cloudnav"><span class="sim-app-icon"><img src="assets/apps/cloudnav-icon.jpg" alt="" width="52" height="52"></span><span>CloudNav</span></button>
-            <button type="button" class="sim-app" data-sim-open="patna"><span class="sim-app-icon"><img src="assets/apps/patna-icon.jpg" alt="" width="52" height="52"></span><span>Patna</span></button>
+            ${apps.map(({ id, name, icon }) => `
+              <button type="button" class="sim-app" data-sim-open="${id}">
+                <span class="sim-app-icon"><img src="${icon}" alt="" width="52" height="52"></span>
+                <span>${name}</span>
+              </button>`).join("")}
+          </div>
+          <div class="sim-extras">
             <button type="button" class="sim-app" data-sim-open="kibo"><span class="sim-app-icon sim-kibo-icon">${glyph("person")}</span><span>Kibo</span></button>
             <button type="button" class="sim-app" data-sim-open="notes"><span class="sim-app-icon sim-notes-icon"><i></i><i></i><i></i></span><span>Notes</span></button>
           </div>
@@ -83,6 +142,7 @@
           <a class="sim-home-mail" href="mailto:anupambhartiab@gmail.com">${glyph("mail")}<span>Say hello to the maker</span>${glyph("arrow")}</a>
         </section>
 
+        ${apps.map(demoMarkup).join("")}
         <section class="sim-scene sim-cloudnav" data-sim-scene="cloudnav" aria-label="CloudNav navigation interaction concept" hidden>
           <header class="sim-app-header"><span>CloudNav<span class="sim-wordmark-dot">.</span></span><span class="sim-offline">OFFLINE</span></header>
           <div class="sim-gps-intro"><span class="sim-micro-label"><i></i> FIND YOUR BEARINGS</span><h3>A little more<br>direction.</h3></div>
@@ -136,12 +196,23 @@
     );
   }
 
+  function setExample(host, alternate) {
+    const state = devices.get(host);
+    const scene = host.querySelector(`[data-sim-scene="${state.scene}"]`);
+    scene.classList.toggle("is-alternate", alternate);
+    scene.querySelectorAll(".sim-example").forEach((image, index) => {
+      image.hidden = index !== Number(alternate);
+    });
+    scene.querySelector("button").textContent =
+      demos[state.scene].actions[Number(alternate)];
+  }
+
   function publishState(host) {
     const state = devices.get(host);
     if (!state) return;
     const labels = {
-      home: "Open CloudNav",
-      notes: "Open CloudNav",
+      home: "Open Map My Room",
+      notes: "Open Map My Room",
       cloudnav: state.locationSaved ? "Reset saved spot" : "Save this spot",
       patna:
         state.cityCategory === "landmarks"
@@ -149,9 +220,11 @@
           : "See the landmark",
       kibo: state.scanned ? "View sample page" : "Scan a note",
     };
+    const primaryLabel = labels[state.scene] ||
+      host.querySelector("[data-sim-scene]:not([hidden]) button").textContent;
     host.dispatchEvent(
       new CustomEvent("simulatorstatechange", {
-        detail: { scene: state.scene, primaryLabel: labels[state.scene] },
+        detail: { scene: state.scene, primaryLabel },
         bubbles: true,
       }),
     );
@@ -192,6 +265,7 @@
     state.autoPlayed = false;
     state.manualInteraction = false;
     if (host.dataset.simNavigation === "guided") {
+      if (demos[requestedScene]) setExample(host, false);
       if (requestedScene === "cloudnav") setLocationSaved(host, false);
       if (requestedScene === "patna") setCityCategory(host, "landmarks");
       if (requestedScene === "kibo") setScanned(host, false);
@@ -208,7 +282,7 @@
     if (movingFocus) {
       const focusTarget =
         requestedScene === "home"
-          ? host.querySelector('[data-sim-open="cloudnav"]')
+          ? host.querySelector("[data-sim-open]")
           : host.querySelector(
               `[data-sim-scene="${requestedScene}"] button, [data-sim-scene="${requestedScene}"] a`,
             ) || homeButton;
@@ -233,22 +307,22 @@
     host.querySelector(".sim-degree").textContent =
       `${String(Math.round(22 + position * 114)).padStart(3, "0")}°`;
     const isGuided = host.dataset.simNavigation === "guided";
-    const threshold = { cloudnav: 0.68, patna: 0.55, kibo: 0.72 }[state.scene];
+    const threshold = { cloudnav: 0.68, patna: 0.55 }[state.scene] ?? 0.6;
     if (
       !isGuided ||
       reducedMotion.matches ||
       state.autoPlayed ||
       state.manualInteraction ||
-      threshold === undefined ||
+      !apps.some((app) => app.id === state.scene) ||
       value < threshold
     )
       return;
     // A focused control is an active interaction; leave the sample under their control.
     if (host.contains(document.activeElement)) return;
     state.autoPlayed = true;
+    if (demos[state.scene]) setExample(host, true);
     if (state.scene === "cloudnav") setLocationSaved(host, true);
     if (state.scene === "patna") setCityCategory(host, "slow-days");
-    if (state.scene === "kibo") setScanned(host, true);
     publishState(host);
   }
 
@@ -294,6 +368,10 @@
     if (!state) return;
     state.manualInteraction = true;
     if (action === "home") setScene(host, "home", { focus: true });
+    if (action === "toggle") {
+      const scene = host.querySelector(`[data-sim-scene="${state.scene}"]`);
+      setExample(host, !scene.classList.contains("is-alternate"));
+    }
     if (action === "save") {
       setLocationSaved(host, !state.locationSaved);
       announce(
@@ -345,7 +423,8 @@
     const state = devices.get(host);
     if (!state) return;
     if (state.scene === "home" || state.scene === "notes")
-      return setScene(host, "cloudnav");
+      return setScene(host, apps[0].id);
+    if (demos[state.scene]) performAction(host, "toggle");
     if (state.scene === "cloudnav") performAction(host, "save");
     if (state.scene === "patna")
       performAction(
@@ -405,7 +484,7 @@
     });
   }
 
-  window.PortfolioSimulator = { setScene, setProgress, runDemo, init };
+  window.PortfolioSimulator = { apps, setScene, setProgress, runDemo, init };
   init();
   if (document.readyState === "loading")
     document.addEventListener("DOMContentLoaded", init, { once: true });

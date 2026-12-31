@@ -9,8 +9,8 @@
   const selectors = [...document.querySelectorAll("[data-scene-select]")];
   const action = document.querySelector("[data-demo-action]");
   const counter = document.querySelector("[data-scene-counter]");
-  const names = ["cloudnav", "patna", "kibo"];
   const simulator = window.PortfolioSimulator;
+  const names = panels.map((panel) => panel.dataset.scenePanel);
   let currentScene = -1;
   let scheduled = false;
   let scrollOverride = null;
@@ -34,7 +34,7 @@
     changingScene = true;
     simulator.setScene(device, names[index]);
     changingScene = false;
-    counter.textContent = "0" + (index + 1) + " / 03";
+    counter.textContent = `0${index + 1} / 0${names.length}`;
   }
 
   function updateStory() {
@@ -55,7 +55,7 @@
         panels.some((panel) => panel.contains(focused)) ||
         focused === action);
     if (scrollOverride === null && !keyboardInStory)
-      showScene(Math.min(2, Math.floor(progress * 3)));
+      showScene(Math.min(names.length - 1, Math.floor(progress * names.length)));
     lab.style.setProperty("--story-progress", progress);
     if (
       scrollOverride === null &&
@@ -64,7 +64,10 @@
       rect.top < innerHeight &&
       rect.bottom > 0
     ) {
-      simulator.setProgress(device, progress === 1 ? 1 : (progress * 3) % 1);
+      simulator.setProgress(
+        device,
+        progress === 1 ? 1 : (progress * names.length) % 1,
+      );
     }
   }
 
@@ -91,7 +94,7 @@
       scrollY +
       lab.getBoundingClientRect().top -
       stickyTop +
-      distance * ((index + 0.16) / 3);
+      distance * ((index + 0.16) / names.length);
     window.scrollTo({
       top: target,
       behavior: motion.matches ? "instant" : "smooth",
@@ -193,7 +196,7 @@
     const launchButtons = [...document.querySelectorAll("[data-hero-launch]")];
     const floatingLaunch = playground.querySelector(".hero-play-button");
     const caption = playground.querySelector("[data-hero-caption]");
-    const firstApp = heroDevice.querySelector('[data-sim-open="cloudnav"]');
+    const firstApp = heroDevice.querySelector("[data-sim-open]");
     let cueStarted = false;
     let hasInteracted = false;
     let cueTimer;
@@ -272,9 +275,9 @@
         takeControl();
         const moveFocus =
           event.detail === 0 || document.activeElement === floatingLaunch;
-        simulator.setScene(heroDevice, "cloudnav");
+        simulator.setScene(heroDevice, firstApp.dataset.simOpen);
         const focusTarget = heroDevice.querySelector(
-          '[data-sim-action="save"]',
+          "[data-sim-scene]:not([hidden]) button",
         );
         const bounds = heroDevice.getBoundingClientRect();
         const bottomClearance = matchMedia("(max-width: 760px)").matches

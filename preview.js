@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const sceneNames = ["cloudnav", "patna", "kibo"];
+  const apps = window.PortfolioSimulator?.apps;
   let dialog;
   let device;
   let opener;
@@ -19,11 +19,11 @@
       </div>
       <p class="phone-preview-description" id="phone-preview-description">An interactive web concept inspired by my app work. Tap around and make it yours.</p>
       <nav class="phone-preview-tabs" aria-label="Choose an enlarged app demo">
-        <button type="button" data-preview-scene="cloudnav" aria-pressed="true">CloudNav</button>
-        <button type="button" data-preview-scene="patna" aria-pressed="false">Patna</button>
-        <button type="button" data-preview-scene="kibo" aria-pressed="false">Kibo</button>
+        ${apps.map(({ id, name }) => `
+          <button type="button" data-preview-scene="${id}" aria-pressed="false">${name}</button>
+        `).join("")}
       </nav>
-      <div class="phone-preview-stage"><div class="phone-preview-device" data-simulator data-scene="cloudnav" aria-label="Enlarged interactive app concept"></div></div>
+      <div class="phone-preview-stage"><div class="phone-preview-device" data-simulator data-scene="map-my-room" aria-label="Enlarged interactive app concept"></div></div>
       <p class="phone-preview-footnote">Your little playground. Explore at your own pace.</p>`;
     document.body.append(dialog);
     device = dialog.querySelector("[data-simulator]");
@@ -80,9 +80,9 @@
     opener = trigger;
     const requestedScene =
       document.querySelector("[data-scroll-lab]")?.dataset.scene;
-    const scene = sceneNames.includes(requestedScene)
+    const scene = apps.some((app) => app.id === requestedScene)
       ? requestedScene
-      : "cloudnav";
+      : apps[0].id;
     device.dataset.scene = scene;
     previousBodyOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
